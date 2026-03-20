@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "Python Static Server",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "D:\\claude\\serve.bat"],
+      "port": 3000
+    }
+  ]
+}

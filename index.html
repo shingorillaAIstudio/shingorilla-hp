@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>しんごりら | AI活用・業務自動化・DX支援</title>
+  <style>
+    /* ===== リセット・ベース ===== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ===== CSS変数（カラーパレット） ===== */
+    :root {
+      --bg:       #09090f;
+      --bg2:      #0e0e1a;
+      --card:     #13131f;
+      --border:   rgba(99, 102, 241, 0.18);
+      --accent:   #6366f1;
+      --accent2:  #06b6d4;
+      --accent3:  #8b5cf6;
+      --text:     #f1f5f9;
+      --muted:    #64748b;
+      --radius:   16px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP',
+                   'Segoe UI', sans-serif;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ===== ナビゲーション ===== */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(9, 9, 15, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    /* スクロール後：背景を完全不透明にして影をつける */
+    nav.scrolled {
+      background: rgba(9, 9, 15, 1);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ロゴ */
+    .nav-logo {
+      font-size: 20px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+    }
+
+    /* ナビリンク（PC） */
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    /* CTAボタン（ナビ） */
+    .nav-cta {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 20px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .nav-cta:hover {
+      background: var(--accent3);
+      transform: translateY(-1px);
+    }
+
+    /* ハンバーガーメニュー（スマホ） */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+
+    /* モバイルメニュー */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 64px;
+      left: 0;
+      width: 100%;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 24px;
+      flex-direction: column;
+      gap: 20px;
+      z-index: 99;
+    }
+
+    .mobile-menu.open {
+      display: flex;
+    }
+
+    .mobile-menu a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    /* ===== ヒーローセクション ===== */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+      overflow: hidden;
+    }
+
+    /* 背景グリッド */
+    #hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(99, 102, 241, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99, 102, 241, 0.06) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* 光のオーブ（左上） */
+    #hero::after {
+      content: '';
+      position: absolute;
+      width: 700px;
+      height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 65%);
+      top: -200px;
+      left: -200px;
+      pointer-events: none;
+    }
+
+    .hero-orb2 {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.1) 0%, transparent 65%);
+      bottom: -100px;
+      right: -100px;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+    }
+
+    /* プロフィール写真（ヒーロー） */
+    .hero-profile {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center top;
+      border: 2px solid rgba(99, 102, 241, 0.4);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1), 0 8px 24px rgba(0,0,0,0.4);
+      margin: 0 auto 20px;
+      display: block;
+    }
+
+    /* バッジ */
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: var(--accent2);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 6px 16px;
+      border-radius: 100px;
+      margin-bottom: 28px;
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent2);
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; box-shadow: 0 0 6px var(--accent2); }
+      50%       { opacity: 0.3; box-shadow: none; }
+    }
+
+    /* メインキャッチ */
+    .hero-title {
+      font-size: clamp(32px, 6vw, 64px);
+      font-weight: 900;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+    }
+
+    .hero-title .gradient {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 60%, #a5f3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(15px, 2vw, 18px);
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 40px;
+    }
+
+    /* CTAボタン群 */
+    .hero-btns {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 14px 32px;
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 24px rgba(99, 102, 241, 0.4);
+      transition: all 0.25s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(99, 102, 241, 0.55);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 13px 32px;
+      border-radius: 100px;
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .btn-outline:hover {
+      border-color: rgba(99, 102, 241, 0.5);
+      background: rgba(99, 102, 241, 0.07);
+      transform: translateY(-2px);
+    }
+
+    /* ===== セクション共通 ===== */
+    section {
+      padding: 100px 24px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* セクションラベル */
+    .section-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 12px;
+    }
+
+    /* セクションタイトル */
+    .section-title {
+      font-size: clamp(26px, 4vw, 40px);
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .section-desc {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 560px;
+    }
+
+    /* グラデーション区切り線 */
+    .divider-line {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+      border-radius: 100px;
+      margin: 64px 0;
+    }
+
+    /* ===== サービスセクション ===== */
+    #services {
+      background: var(--bg2);
+    }
+
+    .services-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    /* サービスカードグリッド */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 28px;
+    }
+
+    .service-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 36px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(99,102,241,0.05) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .service-card:hover {
+      border-color: rgba(99, 102, 241, 0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .service-card:hover::before {
+      opacity: 1;
+    }
+
+    /* サービスアイコン */
+    .service-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin-bottom: 24px;
+    }
+
+    .icon-purple {
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .icon-cyan {
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+
+    .service-card h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .service-card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 24px;
+    }
+
+    /* サービスの特徴リスト */
+    .service-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .service-features li {
+      font-size: 13px;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .service-features li::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent2);
+      flex-shrink: 0;
+    }
+
+    /* ===== 選ばれる理由セクション ===== */
+    #why {
+      background: var(--bg);
+    }
+
+    .why-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+    }
+
+    .why-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      transition: all 0.25s;
+    }
+
+    .why-card:hover {
+      border-color: rgba(99, 102, 241, 0.4);
+      transform: translateY(-3px);
+    }
+
+    .why-number {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .why-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .why-card p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    /* ===== お問い合わせセクション ===== */
+    #contact {
+      background: var(--bg2);
+    }
+
+    .contact-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: start;
+    }
+
+    .contact-info h2 {
+      font-size: clamp(24px, 3.5vw, 36px);
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 20px;
+    }
+
+    .contact-info p {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    /* フォーム */
+    .contact-form {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: rgba(99, 102, 241, 0.5);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    /* 送信ボタン */
+    .btn-submit {
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      color: #fff;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 100px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+      font-family: inherit;
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.35);
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(99, 102, 241, 0.5);
+    }
+
+    /* ===== フッター ===== */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .footer-logo {
+      font-size: 18px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+
+    footer p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* ===== チャットボット ===== */
+    /* 右下固定ボタン */
+    #chat-toggle {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 4px 24px rgba(99, 102, 241, 0.5);
+      z-index: 200;
+      transition: all 0.25s;
+    }
+
+    #chat-toggle:hover {
+      transform: scale(1.08);
+      box-shadow: 0 8px 32px rgba(99, 102, 241, 0.65);
+    }
+
+    /* チャットウィンドウ */
+    #chat-window {
+      position: fixed;
+      bottom: 96px;
+      right: 28px;
+      width: 340px;
+      max-height: 500px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.25s ease;
+    }
+
+    #chat-window.open {
+      display: flex;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* チャットヘッダー */
+    .chat-header {
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chat-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .chat-header-info strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .chat-header-info span {
+      font-size: 11px;
+      color: rgba(255,255,255,0.7);
+    }
+
+    /* メッセージエリア */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 300px;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .chat-messages::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: rgba(99,102,241,0.3);
+      border-radius: 100px;
+    }
+
+    /* メッセージバブル */
+    .msg {
+      max-width: 80%;
+      font-size: 13px;
+      line-height: 1.6;
+      padding: 10px 14px;
+      border-radius: 14px;
+    }
+
+    /* ボット側 */
+    .msg.bot {
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      color: var(--text);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    /* ユーザー側 */
+    .msg.user {
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    /* クイック返信ボタン */
+    .chat-quick {
+      padding: 0 16px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-btn {
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      color: #a5b4fc;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 100px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .quick-btn:hover {
+      background: rgba(99, 102, 241, 0.25);
+      border-color: rgba(99, 102, 241, 0.5);
+      color: #fff;
+    }
+
+    /* チャット入力エリア */
+    .chat-input-area {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input-area input {
+      flex: 1;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 100px;
+      padding: 9px 16px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .chat-input-area input:focus {
+      border-color: rgba(99, 102, 241, 0.5);
+    }
+
+    .chat-send {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .chat-send:hover {
+      background: var(--accent3);
+    }
+
+    /* ===== フェードインアニメーション ===== */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== レスポンシブ（タブレット〜スマホ） ===== */
+    @media (max-width: 768px) {
+      /* ナビゲーション */
+      .nav-links, .nav-cta {
+        display: none;
+      }
+
+      .hamburger {
+        display: flex;
+      }
+
+      /* ヒーロー */
+      #hero {
+        padding: 100px 20px 60px;
+      }
+
+      /* コンタクトセクション */
+      .contact-inner {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+
+      /* チャットウィンドウ */
+      #chat-window {
+        width: calc(100vw - 32px);
+        right: 16px;
+        bottom: 84px;
+      }
+
+      section {
+        padding: 72px 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .why-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== ナビゲーション ===== -->
+  <nav>
+    <a class="nav-logo" href="#hero">しんごりら</a>
+    <ul class="nav-links">
+      <li><a href="#services">サービス</a></li>
+      <li><a href="#why">選ばれる理由</a></li>
+      <li><a href="#contact">お問い合わせ</a></li>
+    </ul>
+    <a class="nav-cta" href="#contact">無料相談</a>
+    <!-- ハンバーガーアイコン（スマホ用） -->
+    <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- モバイルメニュー -->
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#services" onclick="toggleMenu()">サービス</a>
+    <a href="#why"      onclick="toggleMenu()">選ばれる理由</a>
+    <a href="#contact"  onclick="toggleMenu()">お問い合わせ</a>
+    <a class="btn-primary" href="#contact" onclick="toggleMenu()">無料相談</a>
+  </div>
+
+  <!-- ===== ヒーローセクション ===== -->
+  <section id="hero">
+    <div class="hero-orb2"></div>
+    <div class="hero-content">
+      <!-- プロフィール写真 -->
+      <img class="hero-profile" src="顔自動生成.jpg" alt="しんごりら プロフィール写真">
+      <div class="hero-badge">AI × Automation × DX</div>
+      <h1 class="hero-title">
+        AI活用・業務自動化・DX支援なら、<br>
+        <span class="gradient">しんごりら。</span>
+      </h1>
+      <p class="hero-sub">
+        最先端のAI技術で、あなたのビジネスの課題を解決します。<br>
+        業務自動化からチャットボット開発まで、一気通貫でサポート。
+      </p>
+      <div class="hero-btns">
+        <a class="btn-primary" href="#contact">
+          無料相談を予約する →
+        </a>
+        <a class="btn-outline" href="#services">
+          サービスを見る
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== サービスセクション ===== -->
+  <section id="services">
+    <div class="container">
+      <div class="services-header fade-in">
+        <span class="section-label">Services</span>
+        <h2 class="section-title">提供サービス</h2>
+        <p class="section-desc">
+          AIを活用した業務改善から、オリジナルシステム開発まで幅広くサポートします。
+        </p>
+      </div>
+      <div class="services-grid">
+
+        <!-- サービス1：業務自動化・DX支援 -->
+        <div class="service-card fade-in">
+          <div class="service-icon icon-purple">⚡</div>
+          <h3>業務自動化・DX支援</h3>
+          <p>
+            繰り返しの手作業をAIと自動化ツールで効率化。
+            現状分析から導入・運用まで伴走型でサポートします。
+          </p>
+          <ul class="service-features">
+            <li>業務プロセスの棚卸・可視化</li>
+            <li>RPA・AIツールの選定・導入</li>
+            <li>社内DX推進の伴走支援</li>
+            <li>KPIモニタリングと継続改善</li>
+          </ul>
+        </div>
+
+        <!-- サービス2：チャットボット開発 -->
+        <div class="service-card fade-in">
+          <div class="service-icon icon-cyan">🤖</div>
+          <h3>チャットボット開発</h3>
+          <p>
+            LLMを活用したインテリジェントなチャットボットを開発。
+            カスタマーサポートから社内FAQまで対応します。
+          </p>
+          <ul class="service-features">
+            <li>要件定義・UX設計</li>
+            <li>LLM／RAGを活用した高精度な応答</li>
+            <li>既存システム・CRMとの連携</li>
+            <li>運用後のチューニング対応</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 選ばれる理由セクション ===== -->
+  <section id="why">
+    <div class="container">
+      <div class="why-header fade-in">
+        <span class="section-label">Why Us</span>
+        <h2 class="section-title">選ばれる理由</h2>
+        <p class="section-desc">
+          技術力と現場目線で、成果にこだわったAI導入を実現します。
+        </p>
+      </div>
+      <div class="why-grid">
+
+        <div class="why-card fade-in">
+          <div class="why-number">REASON 01</div>
+          <h3>最新AI技術への<br>深い知見</h3>
+          <p>GPT・Claude・Geminiなど最先端LLMを熟知。プロジェクトに最適なモデルを選定し活用します。</p>
+        </div>
+
+        <div class="why-card fade-in">
+          <div class="why-number">REASON 02</div>
+          <h3>課題発掘から<br>実用化まで一気通貫</h3>
+          <p>ヒアリング・設計・開発・運用まで個人で一気通貫。窓口がひとつなので、認識のズレなくスピーディーに進みます。</p>
+        </div>
+
+        <div class="why-card fade-in">
+          <div class="why-number">REASON 03</div>
+          <h3>現場に寄り添う<br>伴走サポート</h3>
+          <p>導入後も継続してサポート。運用データを基に改善サイクルを回し、ROIを最大化します。</p>
+        </div>
+
+        <div class="why-card fade-in">
+          <div class="why-number">REASON 04</div>
+          <h3>スピーディーな<br>プロトタイプ提供</h3>
+          <p>要件定義後、最短1週間でデモを提供。実物を触りながら仕様を固めるアジャイル開発方式。</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== お問い合わせセクション ===== -->
+  <section id="contact">
+    <div class="container">
+      <div class="contact-inner">
+
+        <!-- 左：説明テキスト -->
+        <div class="contact-info fade-in">
+          <span class="section-label">Contact</span>
+          <h2>まずは<br>お気軽に<br>ご相談ください。</h2>
+          <p>
+            「AIを使いたいけど何から始めればいいかわからない」<br>
+            そんな段階からでもお気軽にどうぞ。<br>
+            初回相談は無料です。
+          </p>
+        </div>
+
+        <!-- 右：フォーム -->
+        <div class="contact-form fade-in">
+          <div class="form-group">
+            <label>お名前</label>
+            <input type="text" placeholder="山田 太郎">
+          </div>
+          <div class="form-group">
+            <label>メールアドレス</label>
+            <input type="email" placeholder="example@company.co.jp">
+          </div>
+          <div class="form-group">
+            <label>お問い合わせ内容</label>
+            <textarea placeholder="サービスへのご質問、お見積もり依頼など、お気軽にご記入ください。"></textarea>
+          </div>
+          <button class="btn-submit">送信する →</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== フッター ===== -->
+  <footer>
+    <div class="footer-logo">しんごりら</div>
+    <p>© 2026 しんごりら. All rights reserved.</p>
+  </footer>
+
+  <!-- ===== チャットボット ===== -->
+  <!-- トグルボタン -->
+  <button id="chat-toggle" onclick="toggleChat()" title="チャットで質問する">💬</button>
+
+  <!-- チャットウィンドウ -->
+  <div id="chat-window">
+    <!-- ヘッダー -->
+    <div class="chat-header">
+      <div class="chat-avatar">🤖</div>
+      <div class="chat-header-info">
+        <strong>しんごりら AI</strong>
+        <span>通常数分以内に返信</span>
+      </div>
+    </div>
+
+    <!-- メッセージエリア -->
+    <div class="chat-messages" id="chat-messages">
+      <div class="msg bot">
+        こんにちは！しんごりら AIアシスタントです😊<br>
+        下のボタンからよくある質問を選ぶか、自由に入力してください。
+      </div>
+    </div>
+
+    <!-- クイック返信ボタン -->
+    <div class="chat-quick" id="chat-quick">
+      <button class="quick-btn" onclick="sendQuick('サービス内容を教えて')">サービス内容を教えて</button>
+      <button class="quick-btn" onclick="sendQuick('料金はいくらですか？')">料金はいくら？</button>
+      <button class="quick-btn" onclick="sendQuick('導入までどのくらい？')">導入期間は？</button>
+      <button class="quick-btn" onclick="sendQuick('チャットボットを作りたい')">チャットBot作りたい</button>
+    </div>
+
+    <!-- 入力フォーム -->
+    <div class="chat-input-area">
+      <input type="text" id="chat-input" placeholder="メッセージを入力..." onkeydown="if(event.key==='Enter') sendMsg()">
+      <button class="chat-send" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+
+  <!-- ===== JavaScript ===== -->
+  <script>
+    // ===== スクロールでナビ背景を強調 =====
+    window.addEventListener('scroll', () => {
+      const nav = document.querySelector('nav');
+      if (window.scrollY > 50) {
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+    });
+
+    // ===== ハンバーガーメニュー =====
+    function toggleMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('open');
+    }
+
+    // ===== チャットボット =====
+    let chatOpen = false;
+
+    // チャットウィンドウの開閉
+    function toggleChat() {
+      chatOpen = !chatOpen;
+      const win = document.getElementById('chat-window');
+      const btn = document.getElementById('chat-toggle');
+      if (chatOpen) {
+        win.classList.add('open');
+        btn.textContent = '✕';
+      } else {
+        win.classList.remove('open');
+        btn.textContent = '💬';
+      }
+    }
+
+    // FAQデータ（キーワードと返答の対応表）
+    const faqData = [
+      {
+        keywords: ['サービス', '何ができる', '業務', '自動化', 'DX'],
+        answer: '主に2つのサービスを提供しています。\n\n① **業務自動化・DX支援**\nAI・RPAを活用して繰り返し作業を自動化し、業務効率を大幅に向上させます。\n\n② **チャットボット開発**\nLLMを活用したインテリジェントなチャットボットを開発。カスタマーサポートや社内FAQに対応します。'
+      },
+      {
+        keywords: ['料金', '値段', 'いくら', '費用', '価格'],
+        answer: '料金はプロジェクトの規模・要件によって異なります。\nまずは無料相談でヒアリングさせていただき、お見積もりをご提示します。\n\nお気軽にお問い合わせください！'
+      },
+      {
+        keywords: ['導入', '期間', 'どのくらい', 'スケジュール', '納期'],
+        answer: '一般的な流れは以下の通りです。\n\n1. ヒアリング・要件定義（1〜2週間）\n2. プロトタイプ提供（最短1週間）\n3. 開発・テスト（2〜6週間）\n4. 導入・運用開始\n\n規模によりますが、小規模なら最短1ヶ月での導入実績があります。'
+      },
+      {
+        keywords: ['チャットボット', 'チャットbot', 'bot', 'ボット', 'chatbot'],
+        answer: 'チャットボット開発はお任せください！🤖\n\nLLM（ChatGPT / Claude等）やRAGを活用した高精度なチャットボットを開発します。\n\nまずはお問い合わせフォームからご相談ください。要件ヒアリング後に最適な提案をご提示します。'
+      },
+      {
+        keywords: ['問い合わせ', '相談', '連絡', 'contact'],
+        answer: 'ページ下部のお問い合わせフォームよりご連絡ください。\n初回相談は無料です！お気軽にどうぞ😊'
+      }
+    ];
+
+    // ユーザーメッセージを表示して返答を生成
+    function sendMsg() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      addMsg(text, 'user');
+      input.value = '';
+
+      // 少し待ってからボット返答
+      setTimeout(() => {
+        const answer = getAnswer(text);
+        addMsg(answer, 'bot');
+        scrollToBottom();
+      }, 600);
+    }
+
+    // クイックボタンから送信
+    function sendQuick(text) {
+      addMsg(text, 'user');
+      setTimeout(() => {
+        const answer = getAnswer(text);
+        addMsg(answer, 'bot');
+        scrollToBottom();
+      }, 500);
+    }
+
+    // FAQキーワードマッチングで返答を取得
+    function getAnswer(text) {
+      const lower = text.toLowerCase();
+      for (const faq of faqData) {
+        if (faq.keywords.some(kw => lower.includes(kw.toLowerCase()))) {
+          return faq.answer;
+        }
+      }
+      // マッチしない場合のデフォルト返答
+      return 'ご質問ありがとうございます。詳しくはお問い合わせフォームからご連絡いただけますと、担当者より返信いたします。\n\nよくある質問は下のボタンからもご確認いただけます😊';
+    }
+
+    // メッセージをDOMに追加
+    function addMsg(text, type) {
+      const messages = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = `msg ${type}`;
+      // 改行を<br>に変換（簡易マークダウン対応）
+      div.innerHTML = text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
+      messages.appendChild(div);
+      scrollToBottom();
+    }
+
+    // メッセージエリアを一番下にスクロール
+    function scrollToBottom() {
+      const messages = document.getElementById('chat-messages');
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    // ===== スクロールアニメーション（Intersection Observer） =====
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>

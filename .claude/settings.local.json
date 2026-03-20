@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Claude_Preview__preview_start",
+      "Bash(where node:*)",
+      "Read(//c/Program Files/**)",
+      "Read(//d/claude/$LOCALAPPDATA/Programs/**)",
+      "Bash(where ruby:*)",
+      "Bash(ruby --version)",
+      "Bash(php --version)",
+      "Bash(where python3:*)",
+      "Bash(where python:*)",
+      "Bash(where py:*)",
+      "Bash(where npx:*)",
+      "Bash(npm --version)",
+      "Bash(npx --version)",
+      "Bash(powershell -Command \"Get-Command python* 2>/dev/null; Get-Command node* 2>/dev/null; Get-Command npx* 2>/dev/null\")",
+      "Bash(powershell -Command \"Get-Command python* | Select-Object Name, Source\")",
+      "Bash(powershell -Command \"Get-Command node, npx, npm, deno, bun, php, ruby, go, caddy, nginx 2>&1 | Where-Object { $_-notmatch ''not found|CommandNotFoundException'' }\")",
+      "Bash(powershell -Command \"echo ok\")",
+      "Bash(powershell -Command \"Get-Content ''D:/claude/serve.ps1'' | Select-Object -First 5\")",
+      "Bash(powershell -Command \"Get-NetTCPConnection -LocalPort 3000 -State Listen 2>/dev/null | Select-Object LocalPort, State, OwningProcess\")",
+      "Bash(powershell -Command \"Get-NetTCPConnection -LocalPort 3000 -State Listen | Select-Object LocalPort, State, OwningProcess\")",
+      "Bash(powershell -Command \"Stop-Process -Id \\(Get-NetTCPConnection -LocalPort 3000 -State Listen\\).OwningProcess -Force\")",
+      "Bash(powershell -Command \"netstat -ano | Select-String '':3000''\")",
+      "Bash(powershell -Command \"netsh http delete urlacl url=http://localhost:3000/\")",
+      "Bash(powershell -Command \"netsh http show urlacl\")",
+      "Bash(powershell -Command \"Get-Process -Name powershell* | Select-Object Id, Name, StartTime\")",
+      "Bash(powershell -Command \"Stop-Process -Id 4248, 16852 -Force\")",
+      "Bash(powershell -Command \"netsh http add urlacl url=http://localhost:3000/ user=Everyone\")",
+      "Bash(/d/claude/serve.bat:*)",
+      "Bash(git init:*)",
+      "Bash(/d/claude/.gitignore:*)",
+      "Bash(git -C /d/claude add CLAUDE.md index.html serve.bat serve.ps1 .claude/)",
+      "Bash(git -C /d/claude add \"顔自動生成.jpg\")",
+      "Bash(git -C /d/claude status)"
+    ]
+  }
+}
