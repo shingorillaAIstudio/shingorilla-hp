@@ -5,7 +5,7 @@
       "name": "Python Static Server",
       "runtimeExecutable": "cmd",
       "runtimeArgs": ["/c", "D:\\claude\\serve.bat"],
-      "port": 3000
+      "port": 8080
     }
   ]
 }

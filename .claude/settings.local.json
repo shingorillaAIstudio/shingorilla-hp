@@ -33,7 +33,28 @@
       "Bash(/d/claude/.gitignore:*)",
       "Bash(git -C /d/claude add CLAUDE.md index.html serve.bat serve.ps1 .claude/)",
       "Bash(git -C /d/claude add \"顔自動生成.jpg\")",
-      "Bash(git -C /d/claude status)"
+      "Bash(git -C /d/claude status)",
+      "Bash(git -C /d/claude log --oneline)",
+      "Bash(git -C /d/claude config user.email)",
+      "Bash(git -C:*)",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -Command \"& { Get-Content ''D:\\\\claude\\\\serve.ps1'' | Out-Null; Write-Host ''Syntax OK'' }\")",
+      "Bash(netstat -ano)",
+      "Bash(powershell -Command \"Get-Process | Where-Object { $_.ProcessName -match ''powershell|cmd'' } | Where-Object { \\(Get-NetTCPConnection -OwningProcess $_.Id -ErrorAction SilentlyContinue | Where-Object LocalPort -eq 3000\\) } | Stop-Process -Force\")",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -Command \"Get-Content ''D:\\\\claude\\\\serve.ps1'' | Select-String -Pattern ''gpt-4o''\")",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -Command \":*)",
+      "Bash(powershell -Command \"Get-Process | Where-Object { try { \\(Get-NetTCPConnection -OwningProcess $_.Id -ErrorAction Stop | Where-Object LocalPort -eq 3000\\) } catch { $false } } | Select-Object Id, ProcessName | Format-Table\")",
+      "Bash(powershell -Command \"netstat -ano | findstr '':3000''\")",
+      "Bash(powershell -Command \"netstat -ano | findstr '':3001''\")",
+      "Bash(powershell -Command \":*)",
+      "Bash(powershell -Command \"netstat -ano | findstr ''LISTENING'' | findstr '':30''\")",
+      "Bash(powershell -Command \"netstat -ano | findstr '':8080''\")",
+      "Bash(gh auth:*)",
+      "Bash(where gh:*)",
+      "Bash(winget list:*)",
+      "Bash(refreshenv)",
+      "Bash(gh --version)",
+      "Bash(powershell -Command \"& ''C:\\\\Program Files\\\\GitHub CLI\\\\gh.exe'' --version\")",
+      "Bash(powershell -Command \"Get-Command gh -ErrorAction SilentlyContinue; \\(Get-Item ''C:\\\\Program Files\\\\GitHub CLI\\\\gh.exe'' -ErrorAction SilentlyContinue\\).FullName; \\(Get-ChildItem ''C:\\\\Users\\\\Shingo Tanigawa\\\\AppData\\\\Local\\\\Programs\\\\'' -ErrorAction SilentlyContinue | Where-Object Name -like ''*github*''\\).FullName\")"
     ]
   }
 }

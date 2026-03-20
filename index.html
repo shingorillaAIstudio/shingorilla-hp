@@ -1156,66 +1156,68 @@
       }
     }
 
-    // FAQデータ（キーワードと返答の対応表）
-    const faqData = [
-      {
-        keywords: ['サービス', '何ができる', '業務', '自動化', 'DX'],
-        answer: '主に2つのサービスを提供しています。\n\n① **業務自動化・DX支援**\nAI・RPAを活用して繰り返し作業を自動化し、業務効率を大幅に向上させます。\n\n② **チャットボット開発**\nLLMを活用したインテリジェントなチャットボットを開発。カスタマーサポートや社内FAQに対応します。'
-      },
-      {
-        keywords: ['料金', '値段', 'いくら', '費用', '価格'],
-        answer: '料金はプロジェクトの規模・要件によって異なります。\nまずは無料相談でヒアリングさせていただき、お見積もりをご提示します。\n\nお気軽にお問い合わせください！'
-      },
-      {
-        keywords: ['導入', '期間', 'どのくらい', 'スケジュール', '納期'],
-        answer: '一般的な流れは以下の通りです。\n\n1. ヒアリング・要件定義（1〜2週間）\n2. プロトタイプ提供（最短1週間）\n3. 開発・テスト（2〜6週間）\n4. 導入・運用開始\n\n規模によりますが、小規模なら最短1ヶ月での導入実績があります。'
-      },
-      {
-        keywords: ['チャットボット', 'チャットbot', 'bot', 'ボット', 'chatbot'],
-        answer: 'チャットボット開発はお任せください！🤖\n\nLLM（ChatGPT / Claude等）やRAGを活用した高精度なチャットボットを開発します。\n\nまずはお問い合わせフォームからご相談ください。要件ヒアリング後に最適な提案をご提示します。'
-      },
-      {
-        keywords: ['問い合わせ', '相談', '連絡', 'contact'],
-        answer: 'ページ下部のお問い合わせフォームよりご連絡ください。\n初回相談は無料です！お気軽にどうぞ😊'
-      }
-    ];
+    // ===== ChatGPT API 連携 =====
+    // 会話履歴（コンテキストを保持するために蓄積する）
+    const chatHistory = [];
 
-    // ユーザーメッセージを表示して返答を生成
-    function sendMsg() {
+    // ユーザーメッセージを送信して ChatGPT から返答を取得
+    async function sendMsg() {
       const input = document.getElementById('chat-input');
       const text = input.value.trim();
       if (!text) return;
-      addMsg(text, 'user');
       input.value = '';
-
-      // 少し待ってからボット返答
-      setTimeout(() => {
-        const answer = getAnswer(text);
-        addMsg(answer, 'bot');
-        scrollToBottom();
-      }, 600);
+      await sendToAPI(text);
     }
 
     // クイックボタンから送信
-    function sendQuick(text) {
-      addMsg(text, 'user');
-      setTimeout(() => {
-        const answer = getAnswer(text);
-        addMsg(answer, 'bot');
-        scrollToBottom();
-      }, 500);
+    async function sendQuick(text) {
+      await sendToAPI(text);
     }
 
-    // FAQキーワードマッチングで返答を取得
-    function getAnswer(text) {
-      const lower = text.toLowerCase();
-      for (const faq of faqData) {
-        if (faq.keywords.some(kw => lower.includes(kw.toLowerCase()))) {
-          return faq.answer;
+    // /api/chat へ POST して返答を表示
+    async function sendToAPI(text) {
+      // ユーザーメッセージを表示・履歴に追加
+      addMsg(text, 'user');
+      chatHistory.push({ role: 'user', content: text });
+
+      // 入力中バブルを表示
+      const typing = addTyping();
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: chatHistory })
+        });
+
+        const data = await res.json();
+
+        // 入力中バブルを削除
+        typing.remove();
+
+        if (data.reply) {
+          addMsg(data.reply, 'bot');
+          // 返答を会話履歴に追加（次回送信時のコンテキストになる）
+          chatHistory.push({ role: 'assistant', content: data.reply });
+        } else {
+          addMsg('エラーが発生しました。しばらくしてから再度お試しください。', 'bot');
         }
+      } catch (e) {
+        typing.remove();
+        addMsg('サーバーに接続できませんでした。サーバーが起動しているか確認してください。', 'bot');
       }
-      // マッチしない場合のデフォルト返答
-      return 'ご質問ありがとうございます。詳しくはお問い合わせフォームからご連絡いただけますと、担当者より返信いたします。\n\nよくある質問は下のボタンからもご確認いただけます😊';
+    }
+
+    // 「入力中...」バブルを追加して要素を返す
+    function addTyping() {
+      const messages = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = 'msg bot';
+      div.style.opacity = '0.6';
+      div.textContent = '入力中...';
+      messages.appendChild(div);
+      scrollToBottom();
+      return div;
     }
 
     // メッセージをDOMに追加
